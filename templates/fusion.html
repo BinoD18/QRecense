@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<h1>Modifications simultanées</h1>
+<p class="lead">{{ p.modifie_par or 'Un autre agent' }} a modifié cette fiche pendant que vous la modifiiez. Les champs touchés par une seule personne sont fusionnés automatiquement. Pour les champs en désaccord, choisissez la valeur à garder.</p>
+<form method="post" class="card"><input type="hidden" name="version" value="{{ p.version }}"><input type="hidden" name="base" value="{{ base }}">
+{% for k,v in merged.items() if v is not none %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<div class="scroll"><table class="diff"><thead><tr><th>Champ</th><th>Version enregistrée</th><th>Votre version</th></tr></thead><tbody>
+{% for k,lab,t,m in real %}<tr><td data-label="Champ">{{ lab }}</td>
+<td data-label="Enregistrée"><label class="radio"><input type="radio" name="{{ k }}" value="{{ t }}" checked> {{ t or '(vide)' }}</label></td>
+<td data-label="La vôtre"><label class="radio"><input type="radio" name="{{ k }}" value="{{ m }}"> {{ m or '(vide)' }}</label></td></tr>{% endfor %}</tbody></table></div>
+<div class="row"><button class="btn">Appliquer mes choix</button><a class="btn ghost" href="/fiche/{{ p.id }}">Abandonner</a></div></form>{% endblock %}

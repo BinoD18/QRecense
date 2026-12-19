@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<div class="bar"><h1>Registre <span class="count">{{ rows|length }}</span></h1>
+<form><input name="q" value="{{ q }}" placeholder="Nom, CNI, lot ou îlot"></form>
+{% if role=="admin" %}<a class="btn ghost" href="/registre.pdf">Imprimer le registre</a>{% endif %}</div>
+{% if rows %}<div class="scroll"><table><thead><tr><th>Nom & Prénoms</th><th>Lot / Îlot</th><th>Dimension</th>
+<th>Date & lieu de naiss.</th><th>Pièce</th><th>Sit. M.</th><th>Tél</th><th>Signature</th><th>Saisi par</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="Nom & Prénoms"><b>{{ r.nom }}</b> {{ r.prenoms }}{% if r.id in conf %} <em class="tag" title="Lot déjà attribué à une autre fiche">⚠ conflit</em>{% endif %}{% if r.source=='scan' %} <em class="tag">ancienne fiche</em>{% endif %}</td>
+<td data-label="Lot / Îlot">{{ r.lots }} / {{ r.ilot }}</td><td data-label="Dimension">{{ r.dimension }} m²</td><td data-label="Naissance">{{ r.date_lieu_naissance }}</td><td data-label="Pièce">{{ 'Permis' if r.type_piece=='PERMIS' else 'CNI' }} {{ r.cni }}{% if r.verifie_le %} <span class="ok" title="Vérifiée par {{ r.verifie_par }}">✓</span>{% endif %}</td>
+<td data-label="Sit. M.">{{ r.situation_matrimoniale }}</td><td data-label="Tél">{{ r.cel }}</td>
+<td data-label="Signature">{% if r.signature %}<img class="sig" src="/uploads/{{ r.signature }}" alt="">{% endif %}</td>
+<td data-label="Saisi par">{{ r.cree_par or "" }}</td><td data-label=""><a href="/fiche/{{ r.id }}">Fiche</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Aucun copropriétaire inscrit. <a href="/nouveau">Inscrire le premier</a> ou <a href="/scanner">scanner une ancienne fiche</a>.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{"id":"/","name":"Recensement La Grâce de Dieu","short_name":"Grâce de Dieu","description":"Recensement des copropriétaires du quartier La Grâce de Dieu, Port-Bouët",
+ "lang":"fr","start_url":"/","scope":"/","display":"standalone","orientation":"any","background_color":"#E6F1F4","theme_color":"#1B3C8C","categories":["productivity","utilities"],
+ "icons":[{"src":"/static/assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"/static/assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"/static/assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+ "shortcuts":[{"name":"Inscrire","url":"/nouveau","icons":[{"src":"/static/assets/icon-192.png","sizes":"192x192"}]},
+  {"name":"Scanner une fiche","url":"/scanner","icons":[{"src":"/static/assets/icon-192.png","sizes":"192x192"}]},
+  {"name":"Carte","url":"/carte","icons":[{"src":"/static/assets/icon-192.png","sizes":"192x192"}]}]}

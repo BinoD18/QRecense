@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}<h1>Agents recenseurs</h1>
+<div class="scroll"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Fiches saisies</th><th>État</th><th>Nouveau mot de passe</th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.nom }}</td><td>{{ u.role }}</td><td>{{ stats.get(u.username, 0) }}</td>
+<td>{% if u.username!=user %}<form method="post"><input type="hidden" name="action" value="basculer"><input type="hidden" name="id" value="{{ u.id }}">
+<button class="btn ghost">{{ 'Désactiver' if u.actif else 'Réactiver' }}</button></form>{% else %}vous{% endif %}</td>
+<td><form method="post" class="row"><input type="hidden" name="action" value="mdp"><input type="hidden" name="id" value="{{ u.id }}">
+<input name="password" type="password" minlength="6" required><button class="btn ghost">Changer</button></form></td></tr>{% endfor %}</tbody></table></div>
+<form method="post" class="card" style="margin-top:1rem"><h2>Ajouter un agent</h2><input type="hidden" name="action" value="creer"><div class="cols">
+<label>Identifiant<input name="username" required></label><label>Nom complet<input name="nom" required></label>
+<label>Mot de passe<input name="password" type="password" minlength="6" required></label>
+<label>Rôle<select name="role"><option value="agent">Agent</option><option value="admin">Administrateur</option></select></label></div>
+<button class="btn">Créer le compte</button></form>{% endblock %}

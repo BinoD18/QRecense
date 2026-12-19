@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block head %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">{% endblock %}
+{% block body %}
+{% if errors %}<div class="warn" role="alert"><b>Corrigez les points suivants :</b><ul>{% for k,m in errors.items() %}<li>{{ m }}</li>{% endfor %}</ul>{% if errors.photo or errors.signature %}<p>Reprenez la photo et la signature, elles n'ont pas été conservées.</p>{% endif %}</div>{% endif %}
+<h1>{% if scan %}Vérifier la fiche scannée{% else %}Inscrire un copropriétaire{% endif %}</h1>
+{% if warn %}<p class="warn">{{ warn }}</p>{% endif %}
+<form method="post" action="/nouveau" enctype="multipart/form-data" class="grid" novalidate>
+{% if scan %}<aside class="card"><p class="hint"><b>Cette fiche n'est pas encore dans le registre.</b> Vérifiez les champs lus, complétez ce qui manque, puis touchez « Enregistrer ».</p>
+{% if p.modele %}<p class="tag-model">Modèle reconnu : {{ "Fiche d'attribution (ancien modèle)" if p.modele=='fiche_attribution' else "Attestation provisoire" }}{% if methode=='ia' %} · lue par l'IA{% endif %}</p>{% endif %}
+<img class="scanimg" id="scanimg" src="/uploads/{{ scan }}" alt="Fiche scannée"><button type="button" class="btn ghost" id="loupe">🔍 Agrandir la fiche</button>
+<p class="hint">Champs en <span class="sw">jaune</span> : lecture douteuse, comparez avec la fiche.</p>
+<input type="hidden" name="scan" value="{{ scan }}"><input type="hidden" name="source" value="scan"><input type="hidden" name="modele" value="{{ p.modele or '' }}">
+<dialog id="loupeDlg"><div class="loupewrap"><img src="/uploads/{{ scan }}" alt="Fiche agrandie"></div><div class="row"><button type="button" class="btn" id="loupeClose">Fermer</button></div></dialog></aside>{% endif %}
+<div class="card"><input type="hidden" name="client_uid" id="client_uid">
+<fieldset><legend>Terrain</legend><div class="cols">
+<label>Lot(s)<input name="lots" value="{{ p.lots or '' }}" required></label><label>Îlot N°<input name="ilot" value="{{ p.ilot or '' }}" required></label>
+<label>Dimension (m²)<input name="dimension" value="{{ p.dimension or '' }}"></label><label>Délai de mise en valeur (mois)<input name="delai_mois" type="number" value="{{ p.delai_mois or 12 }}"></label></div><div id="lotWarn" class="warn" hidden></div></fieldset>
+<fieldset><legend>Attributaire</legend><div class="cols">
+<label>Nom<input name="nom" value="{{ p.nom or '' }}" required></label><label>Prénoms<input name="prenoms" value="{{ p.prenoms or '' }}" required></label>
+<label class="wide">Date et lieu de naissance<input name="date_lieu_naissance" value="{{ p.date_lieu_naissance or '' }}"></label>
+<label>Pièce d'identité<select name="type_piece"><option value="CNI">CNI</option><option value="PERMIS" {{ 'selected' if p.type_piece=='PERMIS' }}>Permis de conduire</option></select></label>
+<label>Numéro de la pièce<input name="cni" id="cni" value="{{ p.cni or '' }}" required autocomplete="off"></label>
+<div id="dupe" class="warn wide" hidden></div>
+<div class="wide row"><input type="hidden" name="recto_data" id="recto_data"><input type="hidden" name="verso_data" id="verso_data">
+<span class="camgroup"><button type="button" class="btn ghost cam" data-target="recto" data-facing="environment">📷 Recto</button><label class="btn ghost small">Fichier<input type="file" id="rectoIn" accept="image/*" capture="environment" hidden></label></span><img id="rectoPrev" class="piece" hidden alt="Recto">
+<span class="camgroup"><button type="button" class="btn ghost cam" data-target="verso" data-facing="environment">📷 Verso</button><label class="btn ghost small">Fichier<input type="file" id="versoIn" accept="image/*" capture="environment" hidden></label></span><img id="versoPrev" class="piece" hidden alt="Verso"></div><label>Nationalité<input name="nationalite" value="{{ p.nationalite or 'Ivoirienne' }}"></label>
+<label>Adresse<input name="adresse" value="{{ p.adresse or '' }}"></label><label>Cel (plusieurs numéros : séparez par « / »)<input name="cel" type="text" inputmode="tel" value="{{ p.cel or '' }}"></label>
+<label>Situation matrimoniale<select name="situation_matrimoniale" required><option value="">— choisir —</option>{% for s in ['Célibataire','Marié(e)','Divorcé(e)','Veuf(ve)'] %}<option {{ 'selected' if (p.situation_matrimoniale or '')[:5].lower()==s[:5].lower() }}>{{ s }}</option>{% endfor %}</select></label>
+<label>Date de l'attribution (sur la fiche)<input name="date_attribution" value="{{ p.date_attribution or '' }}" placeholder="JJ/MM/AAAA" inputmode="numeric"></label>
+<label class="wide">Observations<input name="observations" value="{{ p.observations or '' }}" placeholder="ex. marié avec 3 enfants"></label></div></fieldset>
+<fieldset><legend>Photo d'identité</legend><input type="hidden" name="photo_data" id="photo_data">
+<div class="row"><img id="photoPrev" class="photo" hidden alt=""><button type="button" class="btn ghost cam" data-target="photo" data-facing="user">📷 Ouvrir la caméra</button><label class="btn ghost">Choisir un fichier<input type="file" id="photoIn" name="photo" accept="image/*" capture="user" hidden></label></div></fieldset>
+<fieldset><legend>Position de la parcelle (GPS)</legend>
+<div class="gpsbox"><button type="button" class="btn" id="gps">📍 Capturer la position</button><div id="gpsStatus" class="gpsstat" aria-live="polite">Placez-vous au centre de la parcelle, à ciel ouvert, et gardez le téléphone immobile.</div></div>
+<div class="cols"><label>Latitude<input name="lat" id="lat" inputmode="decimal"></label><label>Longitude<input name="lng" id="lng" inputmode="decimal"></label>
+<label>Précision (m)<input name="precision_m" id="precision_m" readonly></label></div>
+<div id="gpsMap" hidden></div><p class="hint" id="gpsHint" hidden>Vue satellite : touchez la carte ou glissez le repère pour corriger l'emplacement exact.</p></fieldset>
+<fieldset><legend>Signature de l'attributaire</legend><canvas id="pad" width="500" height="160"></canvas>
+<input type="hidden" name="signature_data" id="signature_data"><button type="button" class="btn ghost" id="clear">Effacer</button></fieldset>
+<button class="btn">{% if scan %}Enregistrer dans le registre{% else %}Enregistrer et générer l'attestation{% endif %}</button></div></form><dialog id="camDlg"><div class="camwrap"><video id="camVid" playsinline autoplay muted></video><div id="camFrame"></div></div>
+<p id="camMsg" class="warn" hidden></p>
+<div class="row camctl"><button type="button" class="btn ghost" id="camFlip">🔄 Changer de caméra</button>
+<button type="button" class="btn" id="camShot">Capturer</button><button type="button" class="btn ghost" id="camClose">Annuler</button></div></dialog>
+{% endblock %}
+{% block js %}<script>window.INCERTAINS={{ (incertains or [])|tojson }};</script><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script>initForm()</script>{% endblock %}

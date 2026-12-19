@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B3C8C"><link rel="manifest" href="/static/manifest.json">
+<title>{% block t %}Recensement{% endblock %} · La Grâce de Dieu</title>
+<link rel="stylesheet" href="/static/style.css">{% block head %}{% endblock %}</head><body>
+<header><a class="brand" href="/">La Grâce de Dieu<small>Recensement des copropriétaires · Port-Bouët</small></a>
+{% if user %}<nav><a href="/">Registre</a><a href="/nouveau">Inscrire</a><a href="/scanner">Scanner une fiche</a><a href="/verifier">Vérifier une pièce</a><a href="/carte">Carte</a>
+{% if role=='admin' %}<a href="/conflits">Conflits{% if nconf %} <span class="count">{{ nconf }}</span>{% endif %}</a><a href="/utilisateurs">Agents</a>{% endif %}
+<button id="installBtn" class="pending" hidden>Installer l'app</button><button id="syncBtn" class="pending" hidden></button><a href="/logout" id="logout">{{ user }} · Déconnexion</a></nav>{% endif %}</header>
+<div id="net" class="offline" hidden>Hors connexion : les inscriptions sont gardées sur cet appareil et envoyées au retour du réseau.</div>
+<main>{% for m in get_flashed_messages() %}<p class="warn">{{ m }}</p>{% endfor %}{% block body %}{% endblock %}</main>
+<script src="/static/app.js"></script><script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');initSync()</script>
+{% block js %}{% endblock %}</body></html>

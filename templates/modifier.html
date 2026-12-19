@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h1>Modifier la fiche n° {{ p.id }}</h1>
+{% if errors %}<div class="warn" role="alert"><ul>{% for k,m in errors.items() %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="card" novalidate><input type="hidden" name="version" value="{{ p.version }}"><input type="hidden" name="base" value="{{ base }}">
+<div class="cols">{% for k,lab,kind in defs %}<label>{{ lab }}{% if kind=='select' %}<select name="{{ k }}">{% for o in opts[k] %}<option {{ 'selected' if (vals[k] or '')[:5].lower()==o[:5].lower() }}>{{ o }}</option>{% endfor %}</select>
+{% else %}<input name="{{ k }}" value="{{ vals[k] or '' }}">{% endif %}</label>{% endfor %}</div>
+<p class="hint">Version {{ p.version or 1 }}{% if p.modifie_par %} · dernière modification par {{ p.modifie_par }} le {{ p.modifie_le }}{% endif %}</p>
+<div class="row"><button class="btn">Enregistrer</button><a class="btn ghost" href="/fiche/{{ p.id }}">Annuler</a></div></form>{% endblock %}
+{% block js %}<script>initValidation(document.querySelector('form.card'),false)</script>{% endblock %}

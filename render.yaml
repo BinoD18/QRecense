@@ -1,0 +1,24 @@
+# Version TEST sur Render : plan gratuit, sans disque.
+# ATTENTION : les fiches et photos sont effacées à chaque mise en veille (après 15 min sans visite) ou redéploiement.
+# Pour un vrai pilote : plan "starter" + décommenter le bloc disk ci-dessous.
+services:
+  - type: web
+    name: recensement-grace-de-dieu
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false            # à saisir dans Render (compte : admin)
+      - key: TEST_AGENT_PASSWORD
+        sync: false            # facultatif : crée le compte « agent1 » pour tester côté agent
+      - key: ANTHROPIC_API_KEY
+        sync: false            # clé de lecture des fiches manuscrites (console.anthropic.com) ; sans elle : OCR limité
+      - key: DATA_DIR
+        value: /var/data
+    # disk:
+    #   name: donnees
+    #   mountPath: /var/data
+    #   sizeGB: 1

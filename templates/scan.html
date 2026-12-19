@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+{% if request.args.get('ok') %}<p class="okbox" role="status">✓ Fiche n° {{ request.args.get('ok') }} enregistrée dans le registre. Scannez la suivante.</p>{% endif %}
+<h1>Scanner une ancienne fiche</h1>
+<p class="lead">Posez la fiche bien à plat, en pleine lumière, et cadrez-la en entier. L'application reconnaît les deux modèles (« Fiche d'attribution » et « Attestation provisoire »), lit les rubriques manuscrites et pré-remplit le formulaire. Vous vérifiez, puis vous enregistrez.</p>
+<form method="post" enctype="multipart/form-data" class="card" id="scanForm">
+<video id="cam" playsinline autoplay hidden></video><canvas id="snap" hidden></canvas><img id="preview" hidden alt="">
+<input type="hidden" name="scan_data" id="scan_data">
+<div class="row"><button type="button" class="btn ghost" id="openCam">📷 Ouvrir la caméra</button>
+<button type="button" class="btn ghost" id="shoot" hidden>Prendre la photo</button>
+<label class="btn ghost">Choisir une image<input type="file" id="scanFile" accept="image/*" hidden></label></div>
+<button class="btn" id="readBtn">Lire la fiche</button><p id="reading" class="hint" role="status" hidden>Lecture en cours, 10 à 30 secondes…</p></form>{% endblock %}
+{% block js %}<script>initScan()</script>{% endblock %}

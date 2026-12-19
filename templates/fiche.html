@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<div class="bar"><h1>{{ p.nom }} {{ p.prenoms }}</h1><a class="btn ghost" href="/fiche/{{ p.id }}/modifier">Modifier</a><a class="btn" href="/fiche/{{ p.id }}.pdf">Télécharger l'attestation</a>
+{% if role=='admin' %}<form method="post" action="/fiche/{{ p.id }}/supprimer" id="del"><button class="btn danger">Supprimer</button></form>{% endif %}</div>
+<div id="confirmDel" class="warn" hidden>Supprimer définitivement cette fiche ? <button class="btn danger" id="yes">Oui, supprimer</button> <button class="btn ghost" id="no">Annuler</button></div>
+{% for c in conf %}<div class="warn">⚠ Lot {{ c.lots }} aussi revendiqué par <a href="/fiche/{{ (c.b if c.a.id==p.id else c.a).id }}">{{ (c.b if c.a.id==p.id else c.a).nom }} {{ (c.b if c.a.id==p.id else c.a).prenoms }}</a>.{% if role=='admin' %} <a href="/conflits">Résoudre</a>{% endif %}</div>{% endfor %}
+<div class="card piecebox"><b>{{ 'Permis de conduire' if p.type_piece=='PERMIS' else 'CNI' }} n° {{ p.cni }}</b>
+{% if p.verifie_le %}<span class="ok">Vérifiée le {{ p.verifie_le.replace('T',' à ') }} par {{ p.verifie_par }}</span>
+{% else %}<span class="tag">Non vérifiée</span><form method="post" action="/fiche/{{ p.id }}/valider" style="display:inline"><button class="btn ghost">J'ai comparé la pièce originale : marquer vérifiée</button></form>{% endif %}
+<div class="row">{% for im in [p.photo, p.piece_recto, p.piece_verso] if im %}<img class="piece" src="/uploads/{{ im }}" alt="">{% endfor %}</div>
+<a href="/verifier?num={{ p.cni }}">Autres lots avec cette pièce</a></div>
+{% if hist %}<details class="card"><summary>Historique ({{ hist|length }})</summary><ul class="hist">{% for h in hist %}<li><b>{{ h.action }}</b> · {{ h.par }} · {{ h.le.replace('T',' ') }}{% if h.detail and h.action=='modification' %}<br><small>{{ h.detail }}</small>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+<iframe class="pdf" src="/fiche/{{ p.id }}.pdf" title="Attestation"></iframe>{% endblock %}
+{% block js %}<script>const d=document.getElementById('del');if(d){d.onsubmit=e=>{if(!d.ok){e.preventDefault();confirmDel.hidden=false}};
+yes.onclick=()=>{d.ok=1;d.submit()};no.onclick=()=>confirmDel.hidden=true}</script>{% endblock %}

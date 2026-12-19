@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Conflits de lots <span class="count">{{ pairs|length }}</span></h1>
+<p class="lead">Ces fiches revendiquent le même lot dans le même îlot (souvent deux agents hors connexion). Ouvrez les deux fiches, corrigez ou supprimez l'une, ou validez si le lot est vraiment en copropriété.</p>
+{% for c in pairs %}<div class="card pair"><p><b>Îlot {{ c.a.ilot }} · lot {{ c.lots }}</p>
+<div class="cols">{% for r in [c.a, c.b] %}<a class="card result" href="/fiche/{{ r.id }}"><span><b>{{ r.nom }} {{ r.prenoms }}</b><br>Lots {{ r.lots }} · saisi par {{ r.cree_par or '?' }}<br>{{ (r.cree_le or '')[:16].replace('T',' ') }}</span></a>{% endfor %}</div>
+<form method="post" action="/conflits/resoudre"><input type="hidden" name="a" value="{{ c.a.id }}"><input type="hidden" name="b" value="{{ c.b.id }}"><button class="btn ghost">Valider : copropriété voulue</button></form></div>
+{% else %}<p class="empty">Aucun conflit en cours.</p>{% endfor %}{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}<h1>Vérifier une CNI ou un permis</h1>
+<p class="lead">Tapez le numéro, ou photographiez la pièce pour le lire automatiquement.</p>
+<div class="card"><form class="row"><input name="num" value="{{ num }}" placeholder="Numéro CNI ou permis" required><button class="btn">Rechercher</button></form>
+<form method="post" class="row" id="ocrForm"><input type="hidden" name="img_data" id="img_data">
+<label class="btn ghost">Photographier la pièce<input type="file" id="ocrIn" accept="image/*" capture="environment" hidden></label></form>
+{% if cands|length > 1 %}<p>Plusieurs numéros lus, choisissez le bon :</p><div class="row">{% for c in cands %}<a class="btn ghost" href="?num={{ c }}">{{ c }}</a>{% endfor %}</div>{% endif %}</div>
+{% if num %}{% if rows %}<h2>{{ rows|length }} lot(s) au nom de cette pièce</h2>
+{% for r in rows %}<a class="card result" href="/fiche/{{ r.id }}">{% if r.photo %}<img class="photo" src="/uploads/{{ r.photo }}" alt="">{% endif %}
+<span><b>{{ r.nom }} {{ r.prenoms }}</b><br>Lot {{ r.lots }} · Îlot {{ r.ilot }} · {{ r.dimension }} m²<br>
+{% if r.verifie_le %}<span class="ok">Pièce vérifiée par {{ r.verifie_par }}</span>{% else %}<span class="tag">Pièce non vérifiée</span>{% endif %}</span></a>{% endfor %}
+{% else %}<p class="empty">Aucun copropriétaire avec le numéro {{ num }}. <a href="/nouveau">Inscrire cette personne</a></p>{% endif %}{% endif %}
+{% endblock %}{% block js %}<script>document.getElementById('ocrIn').onchange=async e=>{img_data.value=await fileToDataURL(e.target.files[0],1800);ocrForm.submit()}</script>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block head %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">{% endblock %}
+{% block body %}<div class="bar"><h1>Carte des parcelles</h1>{% if plan %}<label><input type="checkbox" id="planT" checked> Afficher le plan de lotissement</label>{% endif %}</div>
+<button class="btn ghost" id="dl">⬇ Télécharger cette zone hors ligne</button> <span id="dlst" class="hint" role="status"></span>
+<div id="map"></div>{% endblock %}
+{% block js %}<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>const HAS_PLAN={{ 'true' if plan else 'false' }};</script><script>initMap()</script>{% endblock %}

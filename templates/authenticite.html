@@ -1,0 +1,7 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authenticité de l'attestation</title><link rel="stylesheet" href="/static/style.css"></head><body><main><div class="card login">
+{% if p %}<h1 class="ok">Attestation authentique</h1><p>Délivrée par le Quartier La Grâce de Dieu (Port-Bouët) à <b>{{ p.nom }} {{ p.prenoms }}</b>
+pour le lot {{ p.lots }}, îlot {{ p.ilot }}{% if p.dimension %} ({{ p.dimension }} m²){% endif %}, le {{ p.cree_le[:10] }}.</p>
+<p>{{ "Pièce d'identité vérifiée." if p.verifie_le else "Pièce d'identité pas encore vérifiée par le bureau." }}</p>
+{% else %}<h1 class="bad">Attestation introuvable</h1><p>Ce code ne correspond à aucune attestation du registre. Contactez le bureau de gestion.</p>{% endif %}
+</div></main></body></html>

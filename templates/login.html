@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block t %}Connexion{% endblock %}{% block body %}
+<form method="post" class="card login"><h1>Connexion</h1>
+<label>Identifiant<input name="username" autocomplete="username" required autofocus></label>
+<label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+<button class="btn">Se connecter</button></form>{% endblock %}
